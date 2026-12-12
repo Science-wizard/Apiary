@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Apiary — a beehive digital twin</title>
+<meta name="description" content="Twelve hives as cross-section frames. Thousands of agent bees forage a living radius map. Add supers, treat varroa, survive winter. A full season in twenty minutes." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 92,27 92,73 50,96 8,73 8,27' fill='%23f5b841'/%3E%3Ccircle cx='50' cy='54' r='15' fill='%23171008'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="hex-logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><polygon points="24,3 42,13 42,35 24,45 6,35 6,13" fill="none" stroke="#f5b841" stroke-width="2.4"/><ellipse cx="24" cy="26" rx="9" ry="6" fill="#f5b841"/><path d="M20 22v8M24 21v10M28 22v8" stroke="#171008" stroke-width="1.8"/><ellipse cx="31" cy="17" rx="5" ry="2.6" fill="#ffe9b8" opacity=".85" transform="rotate(-24 31 17)"/></svg>
+    </div>
+    <div>
+      <h1>Apiary</h1>
+      <p>A beehive digital twin · Season of 40 weeks</p>
+    </div>
+  </div>
+
+  <div class="season-clock">
+    <div class="clock-top">
+      <span class="week-label" id="weekLabel">Week 1 <span class="week-of">/ 40</span></span>
+      <span class="phase-pill" id="phasePill">Spring</span>
+      <span class="temp-read" id="tempRead">14°C</span>
+    </div>
+    <div class="week-progress" aria-hidden="true"><div class="week-progress-fill" id="weekProgressFill"></div></div>
+    <div class="season-track" id="seasonTrack" aria-hidden="true"></div>
+  </div>
+
+  <div class="top-controls">
+    <div class="weather-chip" id="weatherChip" title="This week's flying weather">⛅ Sunny spells</div>
+    <button class="icon-btn" id="playBtn" title="Pause / resume the season (Space)">❚❚</button>
+    <div class="speed-seg" role="group" aria-label="Simulation speed">
+      <button data-speed="1" class="speed-btn active">1×</button>
+      <button data-speed="2" class="speed-btn">2×</button>
+      <button data-speed="4" class="speed-btn">4×</button>
+    </div>
+    <button class="hum-btn" id="humBtn" title="Listen to the hive hum — pitch follows hive health">♪ Hum off</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ── Left: the twelve ─────────────────────────────────────────── -->
+  <aside class="col-left">
+    <section class="panel roster-panel">
+      <div class="panel-head">
+        <h2>The twelve</h2>
+        <span class="head-note" id="apiaryHealthNote">apiary health —</span>
+      </div>
+      <p class="panel-sub">Every colony, live. Click a hive to step inside it.</p>
+      <div class="hive-list" id="hiveList"></div>
+    </section>
+
+    <section class="panel guide-panel">
+      <div class="panel-head">
+        <h2>Field guide</h2>
+        <span class="head-note" id="guideCount">0 / 40 terms</span>
+      </div>
+      <div class="guide-bar"><div id="guideBarFill"></div></div>
+      <div class="guide-chips" id="guideChips">
+        <p class="guide-empty">Decisions teach one beekeeping term a week. Learned terms collect here.</p>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ── Centre: inside the hive ──────────────────────────────────── -->
+  <section class="col-centre">
+    <div class="panel hero-panel">
+      <div class="hero-head">
+        <div>
+          <p class="eyebrow" id="heroEyebrow">Hive No. 1 · Gentle</p>
+          <h2 class="hero-name" id="heroName">Aurora</h2>
+          <p class="hero-queen" id="heroQueen">Queenright · laying steadily</p>
+        </div>
+        <div class="health-dial" id="healthDial" title="Colony health — also drives the hum pitch">
+          <svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="34" class="dial-track"/>
+            <circle cx="40" cy="40" r="34" class="dial-val" id="dialArc"/>
+          </svg>
+          <div class="dial-num"><span id="healthNum">—</span><small>health</small></div>
+        </div>
+      </div>
+
+      <div class="hero-stage" id="heroStage" aria-label="Cross-section of the selected hive"></div>
+
+      <div class="stat-strip" id="statStrip"></div>
+
+      <div class="hero-actions">
+        <button class="action-btn" id="actSuper">＋ Add a super</button>
+        <button class="action-btn" id="actTreat">✚ Treat for varroa</button>
+        <button class="action-btn" id="actHarvest">🍯 Harvest capped honey</button>
+        <button class="action-btn ghost" id="actFeed">◍ Feed fondant</button>
+      </div>
+      <p class="hero-hint">Direct actions are instant. The week’s decision card — one term, one choice — arrives when the week turns.</p>
+    </div>
+
+    <div class="panel log-panel">
+      <div class="panel-head">
+        <h2>From the landing board</h2>
+        <span class="head-note" id="logClock">live</span>
+      </div>
+      <ul class="event-log" id="eventLog"></ul>
+    </div>
+  </section>
+
+  <!-- ── Right: the radius map ────────────────────────────────────── -->
+  <aside class="col-right">
+    <section class="panel map-panel">
+      <div class="panel-head">
+        <h2>Forage radius</h2>
+        <span class="head-note" id="mapCount">— foragers</span>
+      </div>
+      <p class="panel-sub">2,600 agent bees · optimal foraging within 3 km. Gold = the hive you are inside.</p>
+      <div class="map-wrap">
+        <canvas id="forageMap" aria-label="Radius forage map with agent bees"></canvas>
+        <div class="map-tooltip" id="mapTooltip" hidden></div>
+      </div>
+      <div class="map-legend" id="mapLegend"></div>
+      <div class="map-counts">
+        <span><i class="dot out"></i><b id="cntOut">0</b> airborne</span>
+        <span><i class="dot forage"></i><b id="cntForage">0</b> on flowers</span>
+        <span><i class="dot back"></i><b id="cntBack">0</b> returning w/ pollen</span>
+      </div>
+    </section>
+
+    <section class="panel hum-panel">
+      <div class="panel-head">
+        <h2>The hum</h2>
+        <span class="head-note" id="humHz">— Hz</span>
+      </div>
+      <canvas id="humScope" width="640" height="120" aria-label="Hive hum waveform"></canvas>
+      <p class="panel-sub" id="humNote">Healthy colonies hum bright and high. Press <b>♪ Hum</b> above and listen — pitch rises and falls with the health of the hive you are inside.</p>
+    </section>
+
+    <section class="panel season-panel">
+      <div class="panel-head"><h2>The season</h2><span class="head-note">40 weeks · ~20 min</span></div>
+      <div class="season-phases" id="seasonPhases"></div>
+      <p class="panel-sub">Spring build-up → summer flow → autumn preparation → the winter cluster. One decision a week, one term learned.</p>
+    </section>
+  </aside>
+</main>
+
+<footer class="footer">
+  <span>Apiary — a beehive digital twin. Langstroth movable frames, 1882–∞.</span>
+  <span class="footer-mid">Bees fly ~3 km · a queen lays 2,000 eggs/day · winter stores ≈ 20 kg</span>
+  <span>Built for the love of bees 🐝</span>
+</footer>
+
+<!-- ── Decision card ─────────────────────────────────────────────── -->
+<div class="overlay" id="decisionOverlay" hidden>
+  <div class="decision-card" role="dialog" aria-modal="true" aria-labelledby="decTerm">
+    <div class="dec-card-inner">
+      <p class="dec-eyebrow" id="decEyebrow">Week 1 · Spring</p>
+      <h3 class="dec-term" id="decTerm">Queenright</h3>
+      <p class="dec-def" id="decDef"></p>
+      <div class="dec-divider"><span>◆</span></div>
+      <p class="dec-ask" id="decAsk"></p>
+      <div class="dec-choices" id="decChoices"></div>
+      <p class="dec-keys">Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or click — the season waits for you.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── Season end ────────────────────────────────────────────────── -->
+<div class="overlay" id="endOverlay" hidden>
+  <div class="decision-card end-card" role="dialog" aria-modal="true">
+    <div class="dec-card-inner">
+      <p class="dec-eyebrow">Season complete · 40 weeks</p>
+      <h3 class="dec-term">The year in bees</h3>
+      <div class="end-stats" id="endStats"></div>
+      <p class="dec-def" id="endVerdict"></p>
+      <button class="end-btn" id="restartBtn">🐝 Begin a new season</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
